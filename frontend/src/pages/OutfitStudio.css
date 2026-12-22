@@ -419,3 +419,73 @@
     flex-direction: column;
   }
 }
+
+/* Mission 8: Outfit editing */
+
+.editing-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 11px 13px;
+  background: #f6f0e8;
+  color: #8b7058;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.cancel-edit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid #ded4c8;
+  border-radius: 6px;
+  background: white;
+  color: #756657;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.cancel-edit-button:hover {
+  background: #f8f6f1;
+  border-color: #a17c5d;
+}
+
+.edit-outfit-button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #a17c5d;
+  border-radius: 6px;
+  background: white;
+  color: #8b7058;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.edit-outfit-button:hover {
+  background: #8b7058;
+  color: white;
+}
+
+.saved-outfit-card.currently-editing {
+  border: 2px solid #a17c5d;
+  background: #faf7f2;
+}
+
+@media (max-width: 550px) {
+  .cancel-edit-button {
+    margin-top: 12px;
+  }
+}

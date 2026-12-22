@@ -8,7 +8,9 @@ import {
   X,
   Save,
   Trash2,
-  Check
+  Check,
+  Pencil,
+  Ban,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./OutfitStudio.css";
@@ -17,10 +19,17 @@ function OutfitStudio() {
   const [wardrobe, setWardrobe] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]);
   const [outfitName, setOutfitName] = useState("");
+
   const [savedOutfits, setSavedOutfits] = useState(() => {
-    const saved = localStorage.getItem("stylesync-outfits");
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem("stylesync-outfits");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
   });
+
+  const [editingOutfitId, setEditingOutfitId] = useState(null);
 
   useEffect(() => {
     const savedWardrobe = JSON.parse(
@@ -62,23 +71,54 @@ function OutfitStudio() {
       return;
     }
 
-    const newOutfit = {
-      id: Date.now(),
-      name: outfitName.trim(),
-      items: selectedItems,
-    };
+    if (editingOutfitId !== null) {
+      setSavedOutfits((prev) =>
+        prev.map((outfit) =>
+          outfit.id === editingOutfitId
+            ? {
+                ...outfit,
+                name: outfitName.trim(),
+                items: selectedItems,
+              }
+            : outfit
+        )
+      );
 
-    setSavedOutfits((prev) => [...prev, newOutfit]);
+      alert("Your outfit has been updated!");
+    } else {
+      const newOutfit = {
+        id: Date.now(),
+        name: outfitName.trim(),
+        items: selectedItems,
+      };
 
+      setSavedOutfits((prev) => [...prev, newOutfit]);
+      alert("Your outfit has been saved!");
+    }
+
+    cancelEditing();
+  }
+
+  function startEditing(outfit) {
+    setEditingOutfitId(outfit.id);
+    setOutfitName(outfit.name);
+    setSelectedItems([...outfit.items]);
+  }
+
+  function cancelEditing() {
+    setEditingOutfitId(null);
     setOutfitName("");
     setSelectedItems([]);
-    alert("Your outfit has been saved!");
   }
 
   function deleteOutfit(id) {
     setSavedOutfits((prev) =>
       prev.filter((outfit) => outfit.id !== id)
     );
+
+    if (editingOutfitId === id) {
+      cancelEditing();
+    }
   }
 
   return (
@@ -108,9 +148,25 @@ function OutfitStudio() {
         <section className="outfit-workspace">
           <div className="outfit-preview">
             <div className="workspace-title">
-              <Shirt size={20} />
-              <h2>Your Outfit</h2>
+              {editingOutfitId !== null ? (
+                <Pencil size={20} />
+              ) : (
+                <Shirt size={20} />
+              )}
+
+              <h2>
+                {editingOutfitId !== null
+                  ? "Edit Your Outfit"
+                  : "Your Outfit"}
+              </h2>
             </div>
+
+            {editingOutfitId !== null && (
+              <div className="editing-notice">
+                <Pencil size={15} />
+                You are editing a saved outfit.
+              </div>
+            )}
 
             <div className="selected-items">
               {selectedItems.length === 0 ? (
@@ -161,9 +217,21 @@ function OutfitStudio() {
                 disabled={selectedItems.length === 0}
               >
                 <Save size={17} />
-                Save Outfit
+                {editingOutfitId !== null
+                  ? "Update Outfit"
+                  : "Save Outfit"}
               </button>
             </div>
+
+            {editingOutfitId !== null && (
+              <button
+                className="cancel-edit-button"
+                onClick={cancelEditing}
+              >
+                <Ban size={16} />
+                Cancel Editing
+              </button>
+            )}
           </div>
 
           <div className="wardrobe-selection">
@@ -230,6 +298,7 @@ function OutfitStudio() {
                 <Sparkles size={14} />
                 YOUR PERSONAL COLLECTION
               </span>
+
               <h2>Saved Outfits</h2>
               <p>Your favourite combinations, all in one place.</p>
             </div>
@@ -248,7 +317,14 @@ function OutfitStudio() {
           ) : (
             <div className="saved-outfits-grid">
               {savedOutfits.map((outfit) => (
-                <article className="saved-outfit-card" key={outfit.id}>
+                <article
+                  className={`saved-outfit-card ${
+                    editingOutfitId === outfit.id
+                      ? "currently-editing"
+                      : ""
+                  }`}
+                  key={outfit.id}
+                >
                   <div className="saved-outfit-images">
                     {outfit.items.slice(0, 4).map((item) => (
                       <div key={item.id} className="saved-outfit-image">
@@ -275,6 +351,16 @@ function OutfitStudio() {
                       <Trash2 size={18} />
                     </button>
                   </div>
+
+                  <button
+                    className="edit-outfit-button"
+                    onClick={() => startEditing(outfit)}
+                  >
+                    <Pencil size={15} />
+                    {editingOutfitId === outfit.id
+                      ? "Editing this outfit"
+                      : "View & Edit Outfit"}
+                  </button>
                 </article>
               ))}
             </div>
@@ -286,5 +372,6 @@ function OutfitStudio() {
 }
 
 export default OutfitStudio;
+
 
 
