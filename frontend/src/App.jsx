@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import OutfitStudio from "./pages/OutfitStudio";
 import {
   ArrowRight,
   Sparkles,
@@ -162,6 +163,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/outfit-studio" element={<OutfitStudio />} />
     </Routes>
   );
 }

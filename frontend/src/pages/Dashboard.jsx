@@ -1,8 +1,16 @@
 
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import {
-  LayoutDashboard, Shirt, Sparkles, Heart,
-  Settings, Plus, Search, ImagePlus, Trash2
+  LayoutDashboard,
+  Shirt,
+  Sparkles,
+  Heart,
+  Settings,
+  Plus,
+  Search,
+  ImagePlus,
+  Trash2
 } from "lucide-react";
 import "./Dashboard.css";
 
@@ -127,7 +135,9 @@ function Dashboard() {
   return (
     <div className="dashboard">
       <aside className="sidebar">
-        <h2 className="dashboard-logo">StyleSync<span>.</span></h2>
+        <h2 className="dashboard-logo">
+          StyleSync<span>.</span>
+        </h2>
 
         <p className="sidebar-label">MENU</p>
 
@@ -139,9 +149,9 @@ function Dashboard() {
           <Shirt size={19} /> My Wardrobe
         </a>
 
-        <a className="side-link" href="#wardrobe">
+        <Link className="side-link" to="/outfit-studio">
           <Sparkles size={19} /> Outfit Studio
-        </a>
+        </Link>
 
         <a className="side-link" href="#wardrobe">
           <Heart size={19} /> Favorites ({favorites.length})
@@ -242,7 +252,7 @@ function Dashboard() {
                   type="button"
                   onClick={() => {
                     setImagePreview("");
-                    setNewItem({ ...newItem, image: "" });
+                    setNewItem((prev) => ({ ...prev, image: "" }));
                   }}
                 >
                   Remove image
@@ -367,4 +377,5 @@ function Dashboard() {
 }
 
 export default Dashboard;
+
 
