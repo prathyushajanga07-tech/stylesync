@@ -1,5 +1,6 @@
-
 import { useState } from "react";
+import { Routes, Route } from "react-router-dom";
+import Dashboard from "./pages/Dashboard";
 import {
   ArrowRight,
   Sparkles,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 
-function App() {
+function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const features = [
@@ -56,8 +57,8 @@ function App() {
           <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
         </nav>
 
-        <a href="#features" className="nav-button">
-          Explore Style <ArrowRight size={16} />
+        <a href="/dashboard" className="primary-button">
+        Explore your style <ArrowRight size={18} />
         </a>
       </header>
 
@@ -153,6 +154,15 @@ function App() {
         <span>© 2026 StyleSync</span>
       </footer>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+    </Routes>
   );
 }
 
