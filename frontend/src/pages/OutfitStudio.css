@@ -489,3 +489,316 @@
     margin-top: 12px;
   }
 }
+
+/* Mission 9: Outfit Details View */
+
+.details-back-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  margin-bottom: 30px;
+  background: white;
+  border: 1px solid #e7e0d6;
+  border-radius: 6px;
+  color: #756657;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.details-back-button:hover {
+  border-color: #a17c5d;
+  color: #8b7058;
+}
+
+.outfit-details-page {
+  background: white;
+  border: 1px solid #eee8df;
+  border-radius: 12px;
+  padding: 40px;
+}
+
+.details-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.details-heading h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 42px;
+  margin: 18px 0 10px;
+  color: #302b26;
+}
+
+.details-heading > p {
+  color: #82796f;
+  font-size: 14px;
+}
+
+.details-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 10px 16px;
+  border-radius: 25px;
+  background: #f3eee7;
+  color: #8b7058;
+  font-size: 13px;
+}
+
+.details-items-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.details-item-card {
+  overflow: hidden;
+  border: 1px solid #eee8df;
+  border-radius: 9px;
+  background: white;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.details-item-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(48, 43, 38, 0.07);
+}
+
+.details-item-image {
+  height: 230px;
+  display: grid;
+  place-items: center;
+  background: #f3eee7;
+  font-size: 55px;
+  overflow: hidden;
+}
+
+.details-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details-item-info {
+  padding: 15px;
+}
+
+.details-item-info h3 {
+  font-size: 14px;
+  color: #302b26;
+  margin-bottom: 7px;
+}
+
+.details-item-info p {
+  color: #8b8177;
+  font-size: 12px;
+}
+
+.details-actions {
+  display: flex;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 40px;
+}
+
+.details-edit-button,
+.details-delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.details-edit-button {
+  background: #8b7058;
+  border: 1px solid #8b7058;
+  color: white;
+}
+
+.details-edit-button:hover {
+  background: #725941;
+}
+
+.details-delete-button {
+  background: white;
+  border: 1px solid #ded4c8;
+  color: #a17c5d;
+}
+
+.details-delete-button:hover {
+  border-color: #b44b4b;
+  color: #b44b4b;
+}
+
+.view-details-button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #ded4c8;
+  border-radius: 6px;
+  background: #f8f6f1;
+  color: #756657;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.view-details-button:hover {
+  border-color: #a17c5d;
+  background: #f3eee7;
+  color: #8b7058;
+}
+
+@media (max-width: 850px) {
+  .details-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .outfit-details-page {
+    padding: 20px;
+  }
+
+  .details-heading h1 {
+    font-size: 32px;
+  }
+
+  .details-items-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .details-item-image {
+    height: 250px;
+  }
+
+  .details-actions {
+    flex-direction: column;
+  }
+
+  .details-edit-button,
+  .details-delete-button {
+    width: 100%;
+  }
+}
+
+/* ========================================
+   MISSION 10 - OCCASION STYLING
+======================================== */
+
+.occasion-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.occasion-selector label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #625548;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.occasion-selector select,
+.occasion-filter select {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e5ddd2;
+  border-radius: 10px;
+  background: #fffefa;
+  color: #302b26;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.occasion-selector select:focus,
+.occasion-filter select:focus {
+  border-color: #a17c5d;
+  box-shadow: 0 0 0 3px rgba(161, 124, 93, 0.12);
+}
+
+.occasion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 7px 12px;
+  border: 1px solid #e9dfd2;
+  border-radius: 30px;
+  background: #f5eee5;
+  color: #82654c;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.details-occasion {
+  margin-top: 15px;
+  font-size: 13px;
+  padding: 9px 15px;
+}
+
+/* Occasion filter */
+
+.occasion-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 380px;
+  margin: 28px 0;
+  padding: 13px 16px;
+  border: 1px solid #e9e1d7;
+  border-radius: 12px;
+  background: #fffefa;
+  color: #80674f;
+}
+
+.occasion-filter label {
+  flex-shrink: 0;
+  color: #625548;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.occasion-filter select {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  background: #f8f6f1;
+}
+
+/* Responsive */
+
+@media (max-width: 550px) {
+  .occasion-filter {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .occasion-filter select {
+    flex-basis: 100%;
+  }
+
+  .occasion-selector select {
+    padding: 12px;
+  }
+}
