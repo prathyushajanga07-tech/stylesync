@@ -14,6 +14,9 @@ import {
   Eye,
   CalendarDays,
   Tag,
+  WandSparkles,
+  RefreshCw,
+  ArrowRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./OutfitStudio.css";
@@ -34,6 +37,7 @@ function OutfitStudio() {
   const [outfitName, setOutfitName] = useState("");
   const [selectedOccasion, setSelectedOccasion] = useState("Casual");
   const [filterOccasion, setFilterOccasion] = useState("All");
+  const [recommendation, setRecommendation] = useState(null);
 
   const [savedOutfits, setSavedOutfits] = useState(() => {
     try {
@@ -86,6 +90,113 @@ function OutfitStudio() {
     } else {
       setSelectedItems((prev) => [...prev, item]);
     }
+  }
+
+  // Create possible combinations using the available wardrobe.
+  function generateRecommendation() {
+    const tops = wardrobe.filter((item) => item.category === "Tops");
+    const bottoms = wardrobe.filter(
+      (item) => item.category === "Bottoms"
+    );
+    const dresses = wardrobe.filter(
+      (item) => item.category === "Dresses"
+    );
+    const shoes = wardrobe.filter(
+      (item) => item.category === "Shoes"
+    );
+    const accessories = wardrobe.filter(
+      (item) => item.category === "Accessories"
+    );
+
+    const combinations = [];
+
+    // Outfit type 1: Top + Bottom + Shoes
+    if (tops.length && bottoms.length && shoes.length) {
+      tops.forEach((top) => {
+        bottoms.forEach((bottom) => {
+          shoes.forEach((shoe) => {
+            const baseItems = [top, bottom, shoe];
+
+            combinations.push(baseItems);
+
+            accessories.forEach((accessory) => {
+              combinations.push([...baseItems, accessory]);
+            });
+          });
+        });
+      });
+    }
+
+    // Outfit type 2: Dress + Shoes
+    if (dresses.length && shoes.length) {
+      dresses.forEach((dress) => {
+        shoes.forEach((shoe) => {
+          const baseItems = [dress, shoe];
+
+          combinations.push(baseItems);
+
+          accessories.forEach((accessory) => {
+            combinations.push([...baseItems, accessory]);
+          });
+        });
+      });
+    }
+
+    if (combinations.length === 0) {
+      alert(
+        "Your wardrobe needs either a Top, Bottom and Shoes combination or a Dress and Shoes combination to generate an outfit."
+      );
+      return;
+    }
+
+    // Avoid repeating the currently displayed combination.
+    const getSignature = (items) =>
+      items
+        .map((item) => item.id)
+        .sort()
+        .join("-");
+
+    const previousSignature = recommendation
+      ? getSignature(recommendation.items)
+      : null;
+
+    let availableCombinations = combinations.filter(
+      (items) => getSignature(items) !== previousSignature
+    );
+
+    // If there is only one possible combination, allow it again.
+    if (availableCombinations.length === 0) {
+      availableCombinations = combinations;
+    }
+
+    const randomIndex = Math.floor(
+      Math.random() * availableCombinations.length
+    );
+
+    const chosenItems = availableCombinations[randomIndex];
+
+    const hasDress = chosenItems.some(
+      (item) => item.category === "Dresses"
+    );
+
+    setRecommendation({
+      items: chosenItems,
+      name: hasDress ? "The Dress Edit" : "Everyday Combination",
+      occasion: "Casual",
+    });
+  }
+
+  // Load the recommendation into the existing outfit editor.
+  function useRecommendation() {
+    if (!recommendation) return;
+
+    setSelectedItems([...recommendation.items]);
+    setOutfitName(recommendation.name);
+    setSelectedOccasion(recommendation.occasion || "Casual");
+    setEditingOutfitId(null);
+    setViewingOutfitId(null);
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function saveOutfit() {
@@ -273,6 +384,117 @@ function OutfitStudio() {
                 Mix, match, and create outfits from your wardrobe.
               </p>
             </div>
+
+            {/* SMART OUTFIT RECOMMENDATIONS */}
+            <section className="recommendation-section">
+              <div className="recommendation-heading">
+                <span className="studio-eyebrow">
+                  <WandSparkles size={15} />
+                  YOUR PERSONAL STYLE ASSISTANT
+                </span>
+
+                <h2>Need some outfit inspiration?</h2>
+
+                <p>
+                  Let StyleSync create a combination using clothes
+                  already in your wardrobe.
+                </p>
+              </div>
+
+              <div className="recommendation-content">
+                <div className="recommendation-intro">
+                  <div className="recommendation-icon">
+                    <WandSparkles size={30} />
+                  </div>
+
+                  <div>
+                    <h3>Smart Outfit Generator</h3>
+                    <p>
+                      Discover new combinations without buying
+                      anything new.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  className="generate-outfit-button"
+                  onClick={generateRecommendation}
+                  disabled={wardrobe.length === 0}
+                >
+                  <Sparkles size={17} />
+                  {recommendation
+                    ? "Generate Another Outfit"
+                    : "Generate My Outfit"}
+                </button>
+              </div>
+
+              {recommendation && (
+                <div className="recommendation-result">
+                  <div className="recommendation-result-heading">
+                    <div>
+                      <span className="studio-eyebrow">
+                        <Sparkles size={14} />
+                        STYLE SYNC SUGGESTS
+                      </span>
+
+                      <h3>{recommendation.name}</h3>
+                    </div>
+
+                    <button
+                      className="surprise-button"
+                      onClick={generateRecommendation}
+                    >
+                      <RefreshCw size={16} />
+                      Surprise Me
+                    </button>
+                  </div>
+
+                  <div className="recommendation-items">
+                    {recommendation.items.map((item) => (
+                      <div
+                        className="recommendation-item"
+                        key={item.id}
+                      >
+                        <div className="recommendation-item-image">
+                          {item.image ? (
+                            <img src={item.image} alt={item.name} />
+                          ) : (
+                            <span>{item.emoji || "👕"}</span>
+                          )}
+                        </div>
+
+                        <div className="recommendation-item-info">
+                          <h4>{item.name}</h4>
+                          <p>{item.category}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="recommendation-footer">
+                    <p>
+                      {recommendation.items.length} pieces from
+                      your wardrobe
+                    </p>
+
+                    <button
+                      className="use-recommendation-button"
+                      onClick={useRecommendation}
+                    >
+                      Use This Outfit
+                      <ArrowRight size={17} />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {wardrobe.length === 0 && (
+                <p className="recommendation-empty">
+                  Add clothing to your wardrobe first to receive
+                  outfit recommendations.
+                </p>
+              )}
+            </section>
 
             <section className="outfit-workspace">
               <div className="outfit-preview">
