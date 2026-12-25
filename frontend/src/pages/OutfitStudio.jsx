@@ -1,34 +1,15 @@
 
 import { useState, useEffect } from "react";
 import {
-  ArrowLeft,
-  Shirt,
-  Sparkles,
-  Plus,
-  X,
-  Save,
-  Trash2,
-  Check,
-  Pencil,
-  Ban,
-  Eye,
-  CalendarDays,
-  Tag,
-  WandSparkles,
-  RefreshCw,
-  ArrowRight,
+  ArrowLeft, Shirt, Sparkles, Plus, X, Save, Trash2, Check,
+  Pencil, Ban, Eye, CalendarDays, Tag, WandSparkles, RefreshCw,
+  ArrowRight, CloudSun, Cloud, CloudRain, Snowflake,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./OutfitStudio.css";
 
 const occasions = [
-  "Casual",
-  "College",
-  "Work",
-  "Party",
-  "Wedding",
-  "Vacation",
-  "Other",
+  "Casual", "College", "Work", "Party", "Wedding", "Vacation", "Other",
 ];
 
 function OutfitStudio() {
@@ -38,6 +19,8 @@ function OutfitStudio() {
   const [selectedOccasion, setSelectedOccasion] = useState("Casual");
   const [filterOccasion, setFilterOccasion] = useState("All");
   const [recommendation, setRecommendation] = useState(null);
+  const [selectedWeather, setSelectedWeather] = useState("Sunny");
+  const [weatherRecommendation, setWeatherRecommendation] = useState(null);
 
   const [savedOutfits, setSavedOutfits] = useState(() => {
     try {
@@ -59,23 +42,45 @@ function OutfitStudio() {
     filterOccasion === "All"
       ? savedOutfits
       : savedOutfits.filter(
-          (outfit) =>
-            (outfit.occasion || "Other") === filterOccasion
+          (outfit) => (outfit.occasion || "Other") === filterOccasion
         );
 
-  useEffect(() => {
-    const savedWardrobe = JSON.parse(
-      localStorage.getItem("stylesync-wardrobe") || "[]"
-    );
+  const weatherOptions = [
+    {
+      name: "Sunny",
+      icon: CloudSun,
+      description: "Light and breathable outfits",
+    },
+    {
+      name: "Cloudy",
+      icon: Cloud,
+      description: "Comfortable everyday layers",
+    },
+    {
+      name: "Rainy",
+      icon: CloudRain,
+      description: "Practical rainy-day outfits",
+    },
+    {
+      name: "Cold",
+      icon: Snowflake,
+      description: "Cozy and warm combinations",
+    },
+  ];
 
-    setWardrobe(savedWardrobe);
+  useEffect(() => {
+    try {
+      const savedWardrobe = JSON.parse(
+        localStorage.getItem("stylesync-wardrobe") || "[]"
+      );
+      setWardrobe(savedWardrobe);
+    } catch {
+      setWardrobe([]);
+    }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(
-      "stylesync-outfits",
-      JSON.stringify(savedOutfits)
-    );
+    localStorage.setItem("stylesync-outfits", JSON.stringify(savedOutfits));
   }, [savedOutfits]);
 
   function toggleItem(item) {
@@ -92,88 +97,83 @@ function OutfitStudio() {
     }
   }
 
-  // Create possible combinations using the available wardrobe.
-  function generateRecommendation() {
+  // Build valid outfit combinations from the wardrobe.
+  function getOutfitCombinations() {
     const tops = wardrobe.filter((item) => item.category === "Tops");
-    const bottoms = wardrobe.filter(
-      (item) => item.category === "Bottoms"
-    );
-    const dresses = wardrobe.filter(
-      (item) => item.category === "Dresses"
-    );
-    const shoes = wardrobe.filter(
-      (item) => item.category === "Shoes"
-    );
+    const bottoms = wardrobe.filter((item) => item.category === "Bottoms");
+    const dresses = wardrobe.filter((item) => item.category === "Dresses");
+    const shoes = wardrobe.filter((item) => item.category === "Shoes");
     const accessories = wardrobe.filter(
       (item) => item.category === "Accessories"
     );
 
     const combinations = [];
 
-    // Outfit type 1: Top + Bottom + Shoes
     if (tops.length && bottoms.length && shoes.length) {
       tops.forEach((top) => {
         bottoms.forEach((bottom) => {
           shoes.forEach((shoe) => {
-            const baseItems = [top, bottom, shoe];
-
-            combinations.push(baseItems);
+            const base = [top, bottom, shoe];
+            combinations.push(base);
 
             accessories.forEach((accessory) => {
-              combinations.push([...baseItems, accessory]);
+              combinations.push([...base, accessory]);
             });
           });
         });
       });
     }
 
-    // Outfit type 2: Dress + Shoes
     if (dresses.length && shoes.length) {
       dresses.forEach((dress) => {
         shoes.forEach((shoe) => {
-          const baseItems = [dress, shoe];
-
-          combinations.push(baseItems);
+          const base = [dress, shoe];
+          combinations.push(base);
 
           accessories.forEach((accessory) => {
-            combinations.push([...baseItems, accessory]);
+            combinations.push([...base, accessory]);
           });
         });
       });
     }
 
-    if (combinations.length === 0) {
+    return combinations;
+  }
+
+  function chooseDifferentCombination(combinations, previousItems) {
+    if (!combinations.length) return null;
+
+    const signature = (items) =>
+      items.map((item) => item.id).sort().join("-");
+
+    const previousSignature = previousItems
+      ? signature(previousItems)
+      : null;
+
+    const alternatives = combinations.filter(
+      (items) => signature(items) !== previousSignature
+    );
+
+    const available = alternatives.length ? alternatives : combinations;
+
+    return available[Math.floor(Math.random() * available.length)];
+  }
+
+  // Smart Outfit Generator.
+  function generateRecommendation() {
+    const combinations = getOutfitCombinations();
+
+    if (!combinations.length) {
       alert(
-        "Your wardrobe needs either a Top, Bottom and Shoes combination or a Dress and Shoes combination to generate an outfit."
+        "Your wardrobe needs either a Top, Bottom and Shoes combination or a Dress and Shoes combination."
       );
       return;
     }
 
-    // Avoid repeating the currently displayed combination.
-    const getSignature = (items) =>
-      items
-        .map((item) => item.id)
-        .sort()
-        .join("-");
-
-    const previousSignature = recommendation
-      ? getSignature(recommendation.items)
-      : null;
-
-    let availableCombinations = combinations.filter(
-      (items) => getSignature(items) !== previousSignature
+    const chosenItems = chooseDifferentCombination(
+      combinations,
+      recommendation?.items
     );
-
-    // If there is only one possible combination, allow it again.
-    if (availableCombinations.length === 0) {
-      availableCombinations = combinations;
-    }
-
-    const randomIndex = Math.floor(
-      Math.random() * availableCombinations.length
-    );
-
-    const chosenItems = availableCombinations[randomIndex];
 
     const hasDress = chosenItems.some(
       (item) => item.category === "Dresses"
@@ -186,7 +186,6 @@ function OutfitStudio() {
     });
   }
 
-  // Load the recommendation into the existing outfit editor.
   function useRecommendation() {
     if (!recommendation) return;
 
@@ -199,13 +198,48 @@ function OutfitStudio() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Weather-inspired outfit generator.
+  function generateWeatherOutfit() {
+    const combinations = getOutfitCombinations();
+
+    if (!combinations.length) {
+      alert(
+        "Add a Top, Bottom and Shoes or a Dress and Shoes to your wardrobe first."
+      );
+      return;
+    }
+
+    const chosenItems = chooseDifferentCombination(
+      combinations,
+      weatherRecommendation?.items
+    );
+
+    setWeatherRecommendation({
+      weather: selectedWeather,
+      items: chosenItems,
+      name: `${selectedWeather} Day Outfit`,
+    });
+  }
+
+  function useWeatherRecommendation() {
+    if (!weatherRecommendation) return;
+
+    setSelectedItems([...weatherRecommendation.items]);
+    setOutfitName(weatherRecommendation.name);
+    setSelectedOccasion("Casual");
+    setEditingOutfitId(null);
+    setViewingOutfitId(null);
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function saveOutfit() {
     if (!outfitName.trim()) {
       alert("Please enter an outfit name.");
       return;
     }
 
-    if (selectedItems.length === 0) {
+    if (!selectedItems.length) {
       alert("Please select at least one clothing item.");
       return;
     }
@@ -260,7 +294,6 @@ function OutfitStudio() {
   function openOutfitDetails(outfit) {
     setViewingOutfitId(outfit.id);
     cancelEditing();
-
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -273,13 +306,8 @@ function OutfitStudio() {
       prev.filter((outfit) => outfit.id !== id)
     );
 
-    if (editingOutfitId === id) {
-      cancelEditing();
-    }
-
-    if (viewingOutfitId === id) {
-      setViewingOutfitId(null);
-    }
+    if (editingOutfitId === id) cancelEditing();
+    if (viewingOutfitId === id) setViewingOutfitId(null);
   }
 
   return (
@@ -314,10 +342,7 @@ function OutfitStudio() {
                 </span>
 
                 <h1>{viewingOutfit.name}</h1>
-
-                <p>
-                  A closer look at your saved outfit combination.
-                </p>
+                <p>A closer look at your saved outfit combination.</p>
 
                 <div className="details-count">
                   <Shirt size={17} />
@@ -332,10 +357,7 @@ function OutfitStudio() {
 
               <div className="details-items-grid">
                 {viewingOutfit.items.map((item) => (
-                  <article
-                    className="details-item-card"
-                    key={item.id}
-                  >
+                  <article className="details-item-card" key={item.id}>
                     <div className="details-item-image">
                       {item.image ? (
                         <img src={item.image} alt={item.name} />
@@ -380,10 +402,107 @@ function OutfitStudio() {
               </span>
 
               <h1>Outfit Studio</h1>
-              <p>
-                Mix, match, and create outfits from your wardrobe.
-              </p>
+              <p>Mix, match, and create outfits from your wardrobe.</p>
             </div>
+
+            {/* WEATHER STUDIO */}
+            <section className="weather-section">
+              <div className="weather-heading">
+                <span className="studio-eyebrow">
+                  <CloudSun size={15} />
+                  WEATHER-BASED STYLING
+                </span>
+
+                <h2>Dress for the day</h2>
+                <p>Choose the weather for your outfit inspiration.</p>
+              </div>
+
+              <div className="weather-options">
+                {weatherOptions.map((option) => {
+                  const WeatherIcon = option.icon;
+
+                  return (
+                    <button
+                      key={option.name}
+                      className={`weather-option ${
+                        selectedWeather === option.name ? "active" : ""
+                      }`}
+                      onClick={() => setSelectedWeather(option.name)}
+                    >
+                      <WeatherIcon size={25} />
+                      <strong>{option.name}</strong>
+                      <span>{option.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                className="weather-generate-button"
+                onClick={generateWeatherOutfit}
+                disabled={wardrobe.length === 0}
+              >
+                <Sparkles size={17} />
+                Generate {selectedWeather} Outfit
+              </button>
+
+              {weatherRecommendation && (
+                <div className="weather-result">
+                  <div className="weather-result-heading">
+                    <div>
+                      <span className="studio-eyebrow">
+                        <Sparkles size={14} />
+                        YOUR WEATHER MATCH
+                      </span>
+
+                      <h3>{weatherRecommendation.name}</h3>
+                    </div>
+
+                    <button
+                      className="surprise-button"
+                      onClick={generateWeatherOutfit}
+                    >
+                      <RefreshCw size={16} />
+                      Try Another
+                    </button>
+                  </div>
+
+                  <div className="recommendation-items">
+                    {weatherRecommendation.items.map((item) => (
+                      <div className="recommendation-item" key={item.id}>
+                        <div className="recommendation-item-image">
+                          {item.image ? (
+                            <img src={item.image} alt={item.name} />
+                          ) : (
+                            <span>{item.emoji || "👕"}</span>
+                          )}
+                        </div>
+
+                        <div className="recommendation-item-info">
+                          <h4>{item.name}</h4>
+                          <p>{item.category}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="recommendation-footer">
+                    <p>
+                      {weatherRecommendation.items.length} pieces from
+                      your wardrobe
+                    </p>
+
+                    <button
+                      className="use-recommendation-button"
+                      onClick={useWeatherRecommendation}
+                    >
+                      Use This Outfit
+                      <ArrowRight size={17} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
 
             {/* SMART OUTFIT RECOMMENDATIONS */}
             <section className="recommendation-section">
@@ -394,7 +513,6 @@ function OutfitStudio() {
                 </span>
 
                 <h2>Need some outfit inspiration?</h2>
-
                 <p>
                   Let StyleSync create a combination using clothes
                   already in your wardrobe.
@@ -410,8 +528,7 @@ function OutfitStudio() {
                   <div>
                     <h3>Smart Outfit Generator</h3>
                     <p>
-                      Discover new combinations without buying
-                      anything new.
+                      Discover new combinations without buying anything new.
                     </p>
                   </div>
                 </div>
@@ -436,7 +553,6 @@ function OutfitStudio() {
                         <Sparkles size={14} />
                         STYLE SYNC SUGGESTS
                       </span>
-
                       <h3>{recommendation.name}</h3>
                     </div>
 
@@ -451,10 +567,7 @@ function OutfitStudio() {
 
                   <div className="recommendation-items">
                     {recommendation.items.map((item) => (
-                      <div
-                        className="recommendation-item"
-                        key={item.id}
-                      >
+                      <div className="recommendation-item" key={item.id}>
                         <div className="recommendation-item-image">
                           {item.image ? (
                             <img src={item.image} alt={item.name} />
@@ -473,8 +586,7 @@ function OutfitStudio() {
 
                   <div className="recommendation-footer">
                     <p>
-                      {recommendation.items.length} pieces from
-                      your wardrobe
+                      {recommendation.items.length} pieces from your wardrobe
                     </p>
 
                     <button
@@ -496,6 +608,7 @@ function OutfitStudio() {
               )}
             </section>
 
+            {/* OUTFIT EDITOR */}
             <section className="outfit-workspace">
               <div className="outfit-preview">
                 <div className="workspace-title">
@@ -524,16 +637,11 @@ function OutfitStudio() {
                     <div className="empty-outfit">
                       <Shirt size={45} />
                       <h3>Your canvas is waiting</h3>
-                      <p>
-                        Select clothing pieces to start creating.
-                      </p>
+                      <p>Select clothing pieces to start creating.</p>
                     </div>
                   ) : (
                     selectedItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="selected-item-card"
-                      >
+                      <div key={item.id} className="selected-item-card">
                         {item.image ? (
                           <img src={item.image} alt={item.name} />
                         ) : (
@@ -576,9 +684,7 @@ function OutfitStudio() {
                     <select
                       id="outfit-occasion"
                       value={selectedOccasion}
-                      onChange={(e) =>
-                        setSelectedOccasion(e.target.value)
-                      }
+                      onChange={(e) => setSelectedOccasion(e.target.value)}
                     >
                       {occasions.map((occasion) => (
                         <option key={occasion} value={occasion}>
@@ -668,6 +774,7 @@ function OutfitStudio() {
               </div>
             </section>
 
+            {/* SAVED OUTFITS */}
             <section className="saved-outfits-section">
               <div className="saved-outfits-heading">
                 <div>
@@ -677,9 +784,7 @@ function OutfitStudio() {
                   </span>
 
                   <h2>Saved Outfits</h2>
-                  <p>
-                    Your favourite combinations, all in one place.
-                  </p>
+                  <p>Your favourite combinations, all in one place.</p>
                 </div>
 
                 <span className="outfit-total">
@@ -690,20 +795,14 @@ function OutfitStudio() {
               {savedOutfits.length > 0 && (
                 <div className="occasion-filter">
                   <Tag size={17} />
-
-                  <label htmlFor="occasion-filter">
-                    Filter by occasion
-                  </label>
+                  <label htmlFor="occasion-filter">Filter by occasion</label>
 
                   <select
                     id="occasion-filter"
                     value={filterOccasion}
-                    onChange={(e) =>
-                      setFilterOccasion(e.target.value)
-                    }
+                    onChange={(e) => setFilterOccasion(e.target.value)}
                   >
                     <option value="All">All occasions</option>
-
                     {occasions.map((occasion) => (
                       <option key={occasion} value={occasion}>
                         {occasion}
@@ -717,17 +816,13 @@ function OutfitStudio() {
                 <div className="no-saved-outfits">
                   <Shirt size={35} />
                   <h3>No saved outfits yet</h3>
-                  <p>
-                    Create your first combination and save it here!
-                  </p>
+                  <p>Create your first combination and save it here!</p>
                 </div>
               ) : filteredOutfits.length === 0 ? (
                 <div className="no-saved-outfits">
                   <CalendarDays size={35} />
                   <h3>No outfits in this category</h3>
-                  <p>
-                    Try selecting a different occasion.
-                  </p>
+                  <p>Try selecting a different occasion.</p>
                 </div>
               ) : (
                 <div className="saved-outfits-grid">
@@ -805,6 +900,7 @@ function OutfitStudio() {
 }
 
 export default OutfitStudio;
+
 
 
 
