@@ -404,4 +404,173 @@ footer > span {
     text-align: center;
   }
 }
+/* NOTIFICATION NAVIGATION */
+.nav-notification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #302b25;
+  padding: 10px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
 
+.nav-notification:hover {
+  color: #a17c5d;
+}
+
+/* EDITORIAL FASHION COLLAGE */
+.hero-visual.hero-collage {
+  position: relative;
+  min-height: 550px;
+  width: 100%;
+  display: block;
+  overflow: visible;
+  background: transparent;
+}
+
+.collage-card {
+  position: absolute;
+  overflow: hidden;
+  background: #eee5d9;
+  border: 9px solid #fffdf9;
+  border-radius: 5px;
+  box-shadow: 0 15px 35px rgba(65, 48, 32, 0.13);
+}
+
+.collage-card img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.collage-left {
+  width: 39%;
+  height: 270px;
+  left: 2%;
+  top: 105px;
+  transform: rotate(-8deg);
+  z-index: 1;
+}
+
+.collage-main {
+  width: 52%;
+  height: 440px;
+  left: 25%;
+  top: 30px;
+  transform: rotate(3deg);
+  z-index: 3;
+}
+
+.collage-right {
+  width: 36%;
+  height: 285px;
+  right: 0;
+  top: 175px;
+  transform: rotate(7deg);
+  z-index: 2;
+}
+
+.collage-decoration {
+  position: absolute;
+  bottom: 25px;
+  right: 9%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 19px;
+  background: #fffdf9;
+  color: #554438;
+  border-radius: 30px;
+  box-shadow: 0 8px 25px rgba(65, 48, 32, 0.12);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.collage-decoration svg {
+  color: #a17c5d;
+}
+
+.collage-star {
+  position: absolute;
+  top: 20px;
+  left: 12%;
+  font-size: 35px;
+  color: #a17c5d;
+  z-index: 4;
+}
+
+/* RESPONSIVE COLLAGE */
+@media (max-width: 900px) {
+  .hero-visual.hero-collage {
+    min-height: 440px;
+    margin-top: 25px;
+  }
+
+  .collage-main {
+    height: 350px;
+  }
+
+  .collage-left {
+    height: 220px;
+  }
+
+  .collage-right {
+    height: 225px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-visual.hero-collage {
+    min-height: 350px;
+  }
+
+  .collage-main {
+    width: 58%;
+    height: 285px;
+    left: 21%;
+  }
+
+  .collage-left {
+    width: 38%;
+    height: 175px;
+    top: 90px;
+  }
+
+  .collage-right {
+    width: 34%;
+    height: 175px;
+    top: 145px;
+  }
+
+  .collage-decoration {
+    bottom: 5px;
+    right: 2%;
+    font-size: 11px;
+    padding: 10px 13px;
+  }
+}
+.nav-notification {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50px;
+  background: #a17c5d;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid #f8f5ef;
+}

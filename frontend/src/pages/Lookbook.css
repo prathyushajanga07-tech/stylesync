@@ -1,0 +1,803 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+.lookbook-page {
+  min-height: 100vh;
+  background: #f8f6f1;
+  color: #302b26;
+  font-family: "DM Sans", sans-serif;
+}
+
+.lookbook-header {
+  min-height: 78px;
+  padding: 0 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #fffefa;
+  border-bottom: 1px solid #eee9df;
+}
+
+.lookbook-back,
+.lookbook-studio-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #756c60;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lookbook-back:hover,
+.lookbook-studio-link:hover {
+  color: #a47c53;
+}
+
+.lookbook-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.lookbook-brand > svg {
+  color: #a47c53;
+}
+
+.lookbook-brand > span > span,
+.lookbook-footer strong span {
+  color: #b68b61;
+}
+
+.lookbook-main {
+  width: 88%;
+  max-width: 1250px;
+  margin: auto;
+}
+
+.lookbook-hero {
+  min-height: 390px;
+  margin-top: 38px;
+  padding: 55px 7%;
+  border-radius: 18px;
+  background: #eee7dc;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  overflow: hidden;
+}
+
+.lookbook-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a47c53;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.lookbook-hero h1 {
+  margin: 20px 0 14px;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(43px, 5vw, 65px);
+  line-height: 1.12;
+  font-weight: 600;
+}
+
+.lookbook-hero h1 span {
+  color: #a47c53;
+  font-style: italic;
+}
+
+.lookbook-hero-content > p {
+  max-width: 470px;
+  margin-bottom: 25px;
+  color: #756c60;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.lookbook-hero-button,
+.lookbook-empty-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 19px;
+  border-radius: 8px;
+  background: #302b26;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.lookbook-hero-button:hover,
+.lookbook-empty-button:hover {
+  background: #806345;
+  transform: translateY(-2px);
+}
+
+.lookbook-hero-art {
+  height: 290px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lookbook-art-card {
+  width: 185px;
+  height: 235px;
+  position: absolute;
+  border-radius: 9px;
+  box-shadow: 0 15px 35px #302b2620;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 17px;
+}
+
+.lookbook-art-card-back {
+  transform: rotate(-12deg) translate(-35px, 5px);
+  background: #cbb69d;
+  color: #806345;
+}
+
+.lookbook-art-card-back span {
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.lookbook-art-card-front {
+  transform: rotate(8deg) translate(35px, -5px);
+  background: #fffefa;
+  color: #a47c53;
+  border: 1px solid #e8dfd2;
+}
+
+.lookbook-art-card-front strong {
+  color: #302b26;
+  font-family: "Playfair Display", serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.lookbook-art-card-front span {
+  color: #968574;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.lookbook-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 28px 0 65px;
+}
+
+.lookbook-stats > div {
+  padding: 22px;
+  background: #fffefa;
+  border: 1px solid #eee9df;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lookbook-stats span {
+  color: #8b8175;
+  font-size: 12px;
+}
+
+.lookbook-stats strong {
+  color: #302b26;
+  font-family: "Playfair Display", serif;
+  font-size: 29px;
+}
+
+.lookbook-gallery {
+  padding-bottom: 70px;
+}
+
+.lookbook-section-heading {
+  margin-bottom: 25px;
+}
+
+.lookbook-section-heading h2 {
+  margin: 10px 0 6px;
+  font-family: "Playfair Display", serif;
+  font-size: 34px;
+}
+
+.lookbook-section-heading p {
+  color: #8b8175;
+  font-size: 13px;
+}
+
+.lookbook-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.lookbook-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #e8e0d5;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #a47c53;
+}
+
+.lookbook-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #302b26;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.lookbook-toolbar > select {
+  min-width: 175px;
+  padding: 13px;
+  border: 1px solid #e8e0d5;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #62594f;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.lookbook-template-section {
+  margin-bottom: 30px;
+}
+
+.lookbook-template-section > span {
+  display: block;
+  margin-bottom: 12px;
+  color: #756c60;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lookbook-template-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lookbook-template {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border: 1px solid #e8e0d5;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #756c60;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.lookbook-template.active {
+  border-color: #b68b61;
+  color: #806345;
+  background: #f3ece2;
+}
+
+.lookbook-template-swatch {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid #d8d0c5;
+}
+
+.lookbook-template-swatch.editorial {
+  background: #eee7dc;
+}
+
+.lookbook-template-swatch.minimal {
+  background: #f4f2ed;
+}
+
+.lookbook-template-swatch.classic {
+  background: #e9e1d6;
+}
+
+.lookbook-editor {
+  margin: 0 0 30px;
+  padding: 25px;
+  border: 1px solid #e9dfd2;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.lookbook-editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.lookbook-editor-heading h3 {
+  margin: 8px 0 20px;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+}
+
+.lookbook-editor-heading > button {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #eee9df;
+  border-radius: 50%;
+  background: transparent;
+  color: #756c60;
+  cursor: pointer;
+}
+
+.lookbook-editor-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+}
+
+.lookbook-editor-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #51483e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lookbook-editor-fields input,
+.lookbook-editor-fields select,
+.lookbook-editor-fields textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #e8e0d5;
+  border-radius: 8px;
+  outline: none;
+  background: #fcfaf6;
+  color: #302b26;
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.lookbook-editor-fields input:focus,
+.lookbook-editor-fields select:focus,
+.lookbook-editor-fields textarea:focus {
+  border-color: #b68b61;
+  box-shadow: 0 0 0 3px #b68b6118;
+}
+
+.lookbook-editor-fields .lookbook-description-field {
+  grid-column: 1 / -1;
+}
+
+.lookbook-editor-fields textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.lookbook-save-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #302b26;
+  color: white;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lookbook-save-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lookbook-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.lookbook-card {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #eee9df;
+  border-radius: 13px;
+  background: #fffefa;
+  box-shadow: 0 7px 22px #302b2608;
+}
+
+.lookbook-card-preview {
+  min-height: 390px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lookbook-card-preview.editorial {
+  background: #eee7dc;
+  color: #302b26;
+}
+
+.lookbook-card-preview.minimal {
+  background: #f4f2ed;
+  color: #292929;
+}
+
+.lookbook-card-preview.classic {
+  background: #e9e1d6;
+  color: #49392c;
+}
+
+.lookbook-card-brand {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #a47c5355;
+  color: #a47c53;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.lookbook-card-brand span {
+  font-weight: 500;
+}
+
+.lookbook-card-title {
+  margin: 18px 0;
+}
+
+.lookbook-card-title > span {
+  color: #a47c53;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.lookbook-card-title h3 {
+  margin: 6px 0 0;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+
+.lookbook-card-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lookbook-piece {
+  min-width: 0;
+  min-height: 112px;
+  padding: 10px;
+  border-radius: 7px;
+  background: #fffefa;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lookbook-piece img {
+  width: 64px;
+  height: 72px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.lookbook-piece-emoji {
+  width: 64px;
+  height: 72px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: #eee7dc;
+  font-size: 31px;
+}
+
+.lookbook-piece-name {
+  min-width: 0;
+  color: #51483e;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lookbook-card-no-items {
+  grid-column: 1 / -1;
+  min-height: 110px;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #a47c53;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+}
+
+.lookbook-card-description {
+  margin: 16px 0 0;
+  color: #756c60;
+  font-family: "Playfair Display", serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.lookbook-card-footer {
+  margin-top: auto;
+  padding-top: 18px;
+  color: #a47c53;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.lookbook-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 14px;
+}
+
+.lookbook-card-actions button {
+  min-height: 36px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border: 1px solid #e9e1d7;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #756c60;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.lookbook-card-actions button:hover {
+  border-color: #b68b61;
+  color: #806345;
+  background: #f8f3ec;
+}
+
+.lookbook-card-actions .lookbook-favorite {
+  width: 36px;
+  padding: 0;
+  color: #9b8170;
+}
+
+.lookbook-card-actions .lookbook-favorite.active {
+  color: #b36b60;
+  border-color: #e5c8c2;
+  background: #fbefed;
+}
+
+.lookbook-card-actions .lookbook-export-button {
+  margin-left: auto;
+  background: #302b26;
+  border-color: #302b26;
+  color: #fff;
+}
+
+.lookbook-card-actions .lookbook-export-button:hover {
+  background: #806345;
+  border-color: #806345;
+  color: #fff;
+}
+
+.lookbook-card-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.lookbook-empty {
+  padding: 65px 20px;
+  border: 1px dashed #d9cabb;
+  border-radius: 14px;
+  background: #fffefa;
+  text-align: center;
+}
+
+.lookbook-empty > div {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #f1e9df;
+  color: #a47c53;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.lookbook-empty h3 {
+  margin: 0 0 9px;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+}
+
+.lookbook-empty p {
+  max-width: 430px;
+  margin: 0 auto 22px;
+  color: #8b8175;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.lookbook-footer {
+  min-height: 95px;
+  padding: 20px 6%;
+  border-top: 1px solid #eee9df;
+  background: #fffefa;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.lookbook-footer strong {
+  font-family: "Playfair Display", serif;
+  font-size: 21px;
+}
+
+.lookbook-footer p {
+  color: #8b8175;
+  font-size: 12px;
+}
+
+@media (max-width: 850px) {
+  .lookbook-main {
+    width: 90%;
+  }
+
+  .lookbook-hero {
+    grid-template-columns: 1fr;
+    padding: 40px 7%;
+  }
+
+  .lookbook-hero-art {
+    margin-top: 20px;
+  }
+
+  .lookbook-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .lookbook-header {
+    padding: 15px 5%;
+    flex-wrap: wrap;
+  }
+
+  .lookbook-back,
+  .lookbook-studio-link {
+    font-size: 11px;
+  }
+
+  .lookbook-brand {
+    font-size: 19px;
+  }
+
+  .lookbook-main {
+    width: 92%;
+  }
+
+  .lookbook-hero {
+    margin-top: 20px;
+    padding: 35px 7%;
+  }
+
+  .lookbook-hero h1 {
+    font-size: 43px;
+  }
+
+  .lookbook-stats {
+    gap: 9px;
+  }
+
+  .lookbook-stats > div {
+    padding: 14px 10px;
+  }
+
+  .lookbook-stats span {
+    font-size: 10px;
+  }
+
+  .lookbook-stats strong {
+    font-size: 23px;
+  }
+
+  .lookbook-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lookbook-toolbar > select {
+    width: 100%;
+  }
+
+  .lookbook-editor {
+    padding: 18px;
+  }
+
+  .lookbook-editor-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .lookbook-editor-fields .lookbook-description-field {
+    grid-column: auto;
+  }
+
+  .lookbook-card {
+    padding: 10px;
+  }
+
+  .lookbook-card-preview {
+    padding: 16px;
+  }
+
+  .lookbook-piece {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .lookbook-piece img,
+  .lookbook-piece-emoji {
+    width: 100%;
+    height: 95px;
+  }
+
+  .lookbook-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .lookbook-footer {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+  }
+}

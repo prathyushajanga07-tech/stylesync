@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import {
   ArrowLeft, Shirt, Sparkles, Plus, X, Save, Trash2, Check,
@@ -6,6 +5,7 @@ import {
   ArrowRight, CloudSun, Cloud, CloudRain, Snowflake,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { readStorage, writeStorage } from "../utils/storage";
 import "./OutfitStudio.css";
 
 const occasions = [
@@ -19,16 +19,16 @@ function OutfitStudio() {
   const [selectedOccasion, setSelectedOccasion] = useState("Casual");
   const [filterOccasion, setFilterOccasion] = useState("All");
   const [recommendation, setRecommendation] = useState(null);
+
   const [selectedWeather, setSelectedWeather] = useState("Sunny");
-  const [weatherRecommendation, setWeatherRecommendation] = useState(null);
+  const [selectedPlannerOccasion, setSelectedPlannerOccasion] =
+    useState("College");
+  const [weatherRecommendation, setWeatherRecommendation] =
+    useState(null);
 
   const [savedOutfits, setSavedOutfits] = useState(() => {
-    try {
-      const saved = localStorage.getItem("stylesync-outfits");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+    const saved = readStorage("stylesync-outfits", []);
+    return Array.isArray(saved) ? saved : [];
   });
 
   const [editingOutfitId, setEditingOutfitId] = useState(null);
@@ -70,17 +70,45 @@ function OutfitStudio() {
 
   useEffect(() => {
     try {
-      const savedWardrobe = JSON.parse(
-        localStorage.getItem("stylesync-wardrobe") || "[]"
+      const savedWardrobe = readStorage("stylesync-wardrobe", []);
+      const validWardrobe = Array.isArray(savedWardrobe)
+        ? savedWardrobe
+        : [];
+
+      setWardrobe(validWardrobe);
+
+      // Receive selected clothing from Color Harmony.
+      const colorMatchData = sessionStorage.getItem(
+        "stylesync-color-match"
       );
-      setWardrobe(savedWardrobe);
-    } catch {
+
+      if (colorMatchData) {
+        const selectedIds = JSON.parse(colorMatchData);
+
+        if (Array.isArray(selectedIds)) {
+          const matchedItems = validWardrobe.filter((item) =>
+            selectedIds.includes(item.id)
+          );
+
+          if (matchedItems.length > 0) {
+            setSelectedItems(matchedItems);
+            setOutfitName("Color Harmony Outfit");
+            setSelectedOccasion("Casual");
+            setEditingOutfitId(null);
+            setViewingOutfitId(null);
+          }
+        }
+
+        sessionStorage.removeItem("stylesync-color-match");
+      }
+    } catch (error) {
+      console.error("Could not load wardrobe or color matches:", error);
       setWardrobe([]);
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("stylesync-outfits", JSON.stringify(savedOutfits));
+    writeStorage("stylesync-outfits", savedOutfits);
   }, [savedOutfits]);
 
   function toggleItem(item) {
@@ -198,7 +226,70 @@ function OutfitStudio() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Weather-inspired outfit generator.
+  // Weather scoring based on clothing names and categories.
+  function getWeatherScore(item, weather) {
+    const name = (item.name || "").toLowerCase();
+    const category = item.category;
+    let score = 0;
+
+    const keywords = {
+      Sunny: ["cotton", "linen", "light", "summer", "sleeveless"],
+      Cloudy: ["shirt", "jeans", "sweater", "jacket"],
+      Rainy: ["jacket", "raincoat", "boots", "sneakers"],
+      Cold: ["sweater", "hoodie", "jacket", "coat", "wool", "knit"],
+    };
+
+    if (
+      keywords[weather]?.some((word) => name.includes(word))
+    ) {
+      score += 3;
+    }
+
+    if (weather === "Sunny" && category === "Dresses") score += 2;
+    if (weather === "Cloudy" && category === "Tops") score += 1;
+    if (weather === "Rainy" && category === "Shoes") score += 1;
+    if (weather === "Cold" && category === "Tops") score += 1;
+
+    return score;
+  }
+
+  // Occasion scoring based on clothing names and categories.
+  function getOccasionScore(item, occasion) {
+    const name = (item.name || "").toLowerCase();
+    const category = item.category;
+    let score = 0;
+
+    const keywords = {
+      Casual: ["casual", "basic", "everyday", "sneaker"],
+      College: ["casual", "shirt", "jeans", "sneaker", "backpack"],
+      Work: ["formal", "blazer", "shirt", "trouser", "office"],
+      Party: ["party", "dress", "heels", "stylish"],
+      Wedding: ["ethnic", "traditional", "formal", "suit", "dress"],
+      Vacation: ["summer", "travel", "comfortable", "sandal"],
+      Other: [],
+    };
+
+    if (
+      keywords[occasion]?.some((word) => name.includes(word))
+    ) {
+      score += 3;
+    }
+
+    if (
+      ["Party", "Wedding"].includes(occasion) &&
+      category === "Dresses"
+    ) {
+      score += 2;
+    }
+
+    if (occasion === "Work" && category === "Tops") score += 1;
+    if (occasion === "College" && category === "Bottoms") score += 1;
+    if (occasion === "Vacation" && category === "Dresses") score += 1;
+
+    return score;
+  }
+
+  // Combined Weather + Occasion Outfit Planner.
   function generateWeatherOutfit() {
     const combinations = getOutfitCombinations();
 
@@ -209,16 +300,82 @@ function OutfitStudio() {
       return;
     }
 
-    const chosenItems = chooseDifferentCombination(
-      combinations,
-      weatherRecommendation?.items
+    const scoredCombinations = combinations.map((items) => {
+      const score = items.reduce((total, item) => {
+        return (
+          total +
+          getWeatherScore(item, selectedWeather) +
+          getOccasionScore(item, selectedPlannerOccasion)
+        );
+      }, 0);
+
+      return { items, score };
+    });
+
+    const highestScore = Math.max(
+      ...scoredCombinations.map((combo) => combo.score)
     );
+
+    const bestMatches = scoredCombinations.filter(
+      (combo) => combo.score === highestScore
+    );
+
+    const previousSignature = weatherRecommendation?.items
+      .map((item) => item.id)
+      .sort()
+      .join("-");
+
+    const alternatives = bestMatches.filter(
+      (combo) =>
+        combo.items.map((item) => item.id).sort().join("-") !==
+        previousSignature
+    );
+
+    const available = alternatives.length ? alternatives : bestMatches;
+
+    const chosen = available[
+      Math.floor(Math.random() * available.length)
+    ];
 
     setWeatherRecommendation({
       weather: selectedWeather,
-      items: chosenItems,
-      name: `${selectedWeather} Day Outfit`,
+      occasion: selectedPlannerOccasion,
+      items: chosen.items,
+      name: `${selectedWeather} ${selectedPlannerOccasion} Outfit`,
     });
+  }
+
+  function getRecommendationExplanation() {
+    if (!weatherRecommendation) return "";
+
+    const { weather, occasion, items } = weatherRecommendation;
+
+    const hasDress = items.some(
+      (item) => item.category === "Dresses"
+    );
+
+    const hasLayers = items.some((item) => {
+      const name = (item.name || "").toLowerCase();
+      return ["jacket", "sweater", "hoodie", "coat", "knit"].some(
+        (word) => name.includes(word)
+      );
+    });
+
+    let explanation = `This combination was selected from your wardrobe for a ${weather.toLowerCase()} day and a ${occasion.toLowerCase()} occasion. `;
+
+    if (weather === "Cold" && hasLayers) {
+      explanation += "Your selected pieces include a layering option. ";
+    } else if (weather === "Sunny" && hasDress) {
+      explanation += "The dress-based combination is a simple option for a sunny day. ";
+    } else if (weather === "Rainy") {
+      explanation += "Consider choosing weather-resistant footwear or outerwear if you own suitable pieces. ";
+    } else {
+      explanation += "The combination gives you a starting point for dressing for the selected conditions. ";
+    }
+
+    explanation += "Recommendations are based on item names and categories, so check the actual fabric and weather suitability before wearing.";
+
+    return explanation;
   }
 
   function useWeatherRecommendation() {
@@ -226,7 +383,7 @@ function OutfitStudio() {
 
     setSelectedItems([...weatherRecommendation.items]);
     setOutfitName(weatherRecommendation.name);
-    setSelectedOccasion("Casual");
+    setSelectedOccasion(weatherRecommendation.occasion || "Casual");
     setEditingOutfitId(null);
     setViewingOutfitId(null);
 
@@ -405,16 +562,24 @@ function OutfitStudio() {
               <p>Mix, match, and create outfits from your wardrobe.</p>
             </div>
 
-            {/* WEATHER STUDIO */}
+            {/* WEATHER + OCCASION PLANNER */}
             <section className="weather-section">
               <div className="weather-heading">
                 <span className="studio-eyebrow">
                   <CloudSun size={15} />
-                  WEATHER-BASED STYLING
+                  WEATHER + OCCASION STYLING
                 </span>
 
-                <h2>Dress for the day</h2>
-                <p>Choose the weather for your outfit inspiration.</p>
+                <h2>Plan your outfit for the day</h2>
+                <p>
+                  Tell StyleSync about the weather and where you're going.
+                  We'll find a combination from your wardrobe.
+                </p>
+              </div>
+
+              <div className="planner-subheading">
+                <CloudSun size={19} />
+                <h3>What's the weather like?</h3>
               </div>
 
               <div className="weather-options">
@@ -427,7 +592,10 @@ function OutfitStudio() {
                       className={`weather-option ${
                         selectedWeather === option.name ? "active" : ""
                       }`}
-                      onClick={() => setSelectedWeather(option.name)}
+                      onClick={() => {
+                        setSelectedWeather(option.name);
+                        setWeatherRecommendation(null);
+                      }}
                     >
                       <WeatherIcon size={25} />
                       <strong>{option.name}</strong>
@@ -437,13 +605,38 @@ function OutfitStudio() {
                 })}
               </div>
 
+              <div className="planner-subheading">
+                <CalendarDays size={19} />
+                <h3>What's the occasion?</h3>
+              </div>
+
+              <div className="planner-occasion-grid">
+                {occasions.map((occasion) => (
+                  <button
+                    key={occasion}
+                    className={`planner-occasion-option ${
+                      selectedPlannerOccasion === occasion ? "active" : ""
+                    }`}
+                    onClick={() => {
+                      setSelectedPlannerOccasion(occasion);
+                      setWeatherRecommendation(null);
+                    }}
+                  >
+                    {occasion}
+                    {selectedPlannerOccasion === occasion && (
+                      <Check size={15} />
+                    )}
+                  </button>
+                ))}
+              </div>
+
               <button
                 className="weather-generate-button"
                 onClick={generateWeatherOutfit}
                 disabled={wardrobe.length === 0}
               >
                 <Sparkles size={17} />
-                Generate {selectedWeather} Outfit
+                Generate My {selectedWeather} {selectedPlannerOccasion} Outfit
               </button>
 
               {weatherRecommendation && (
@@ -452,7 +645,7 @@ function OutfitStudio() {
                     <div>
                       <span className="studio-eyebrow">
                         <Sparkles size={14} />
-                        YOUR WEATHER MATCH
+                        YOUR PERSONALIZED MATCH
                       </span>
 
                       <h3>{weatherRecommendation.name}</h3>
@@ -486,6 +679,11 @@ function OutfitStudio() {
                     ))}
                   </div>
 
+                  <div className="planner-explanation">
+                    <Sparkles size={17} />
+                    <p>{getRecommendationExplanation()}</p>
+                  </div>
+
                   <div className="recommendation-footer">
                     <p>
                       {weatherRecommendation.items.length} pieces from
@@ -501,6 +699,13 @@ function OutfitStudio() {
                     </button>
                   </div>
                 </div>
+              )}
+
+              {wardrobe.length === 0 && (
+                <p className="recommendation-empty">
+                  Add clothing to your wardrobe first to receive
+                  outfit recommendations.
+                </p>
               )}
             </section>
 
@@ -900,9 +1105,3 @@ function OutfitStudio() {
 }
 
 export default OutfitStudio;
-
-
-
-
-
-
